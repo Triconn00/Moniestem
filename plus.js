@@ -87,7 +87,7 @@ CREATE TABLE IF NOT EXISTS mod_start(k TEXT,p TEXT,at INTEGER,PRIMARY KEY(k,p))`
     const name = String(b.name || 'file').replace(/[\[\]<>\r\n]/g, '').slice(0, 80), mime = String(b.mime || '').slice(0, 80);
     const id = db.prepare('INSERT INTO dmx_file(a,b,name,mime,data,at) VALUES(?,?,?,?,?,?)').run(k, to, name, mime, data, Date.now()).lastInsertRowid;
     if (b.once) db.prepare('INSERT INTO dmx_once VALUES(?)').run(id);
-    db.prepare('INSERT INTO dm(a,b,t,at) VALUES(?,?,?,?)').run(k, to, `📎 ${b.once ? 'View once photo' : name} [f:${id}]`, Date.now());
+    db.prepare('INSERT INTO dm(a,b,t,at) VALUES(?,?,?,?)').run(k, to, `📎 ${b.once ? 'View once photo' : name} [f:${id}]`, Date.now()); app.locals.autoReply?.(k, to);
     s.json({ ok: true });
   });
   route('get', '/dmx/file/:id', (q, s, k) => {
@@ -109,7 +109,7 @@ CREATE TABLE IF NOT EXISTS mod_start(k TEXT,p TEXT,at INTEGER,PRIMARY KEY(k,p))`
       if (!f || get('SELECT 1 FROM dmx_once WHERE id=?', f.id)) return s.status(404).json({ ok: false, msg: 'This cannot be forwarded.' });
       const id = db.prepare('INSERT INTO dmx_file(a,b,name,mime,data,at) VALUES(?,?,?,?,?,?)').run(k, to, f.name, f.mime, f.data, Date.now()).lastInsertRowid;
       t = t.replace(/\[f:\d+\]$/, `[f:${id}]`); }
-    db.prepare('INSERT INTO dm(a,b,t,at,img) VALUES(?,?,?,?,?)').run(k, to, t, Date.now(), m.img);
+    db.prepare('INSERT INTO dm(a,b,t,at,img) VALUES(?,?,?,?,?)').run(k, to, t, Date.now(), m.img); app.locals.autoReply?.(k, to);
     s.json({ ok: true });
   });
   route('post', '/dmx/star', (q, s, k) => {

@@ -75,6 +75,22 @@ if (typeof window === 'undefined') module.exports = ({ app, db, limit, ipOf, me 
     if (!m || !m.img) return no(s, 404, 'Photo not found.');
     s.type('image/jpeg').send(Buffer.from(m.img.split(',')[1], 'base64'));
   });
+  // Auto-reply for members who are away: once per sender every 12 hours.
+  db.exec('CREATE TABLE IF NOT EXISTS dm_auto(ckey TEXT PRIMARY KEY,t TEXT);CREATE TABLE IF NOT EXISTS dm_auto_sent(ckey TEXT,peer TEXT,at INTEGER,PRIMARY KEY(ckey,peer))');
+  const autoReply = (from, to) => { try {
+    const a = get('SELECT t FROM dm_auto WHERE ckey=?', to); if (!a || Date.now() - ((get('SELECT at FROM dm_on WHERE ckey=?', to) || {}).at || 0) < 12e4) return;
+    if (Date.now() - ((get('SELECT at FROM dm_auto_sent WHERE ckey=? AND peer=?', to, from) || {}).at || 0) < 432e5) return;
+    run('INSERT OR REPLACE INTO dm_auto_sent VALUES(?,?,?)', to, from, Date.now());
+    run('INSERT INTO dm(a,b,t,at) VALUES(?,?,?,?)', to, from, 'Auto-reply: ' + a.t, Date.now() + 1);
+  } catch (e) { console.error('auto-reply', e); } };
+  app.locals.autoReply = autoReply; // plus.js calls this for files, voice notes and forwards
+  route('get', '/dm/auto', (q, s, k) => s.json({ ok: true, t: (get('SELECT t FROM dm_auto WHERE ckey=?', k) || {}).t || '' }));
+  route('post', '/dm/auto', (q, s, k) => {
+    const t = String((q.body || {}).t || '').trim().slice(0, 300);
+    if (t) run('INSERT OR REPLACE INTO dm_auto VALUES(?,?)', k, t); else run('DELETE FROM dm_auto WHERE ckey=?', k);
+    run('DELETE FROM dm_auto_sent WHERE ckey=?', k); s.json({ ok: true, t });
+  });
+
   route('post', '/dm/do', (q, s, k) => {
     const b = q.body || {}, t = String(b.t || '').trim().slice(0, 1000);
     if (['react', 'del', 'edit'].includes(b.act)) {
@@ -93,7 +109,7 @@ if (typeof window === 'undefined') module.exports = ({ app, db, limit, ipOf, me 
     const img = typeof b.img === 'string' && b.img.length < 95000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.img) ? b.img : null;
     if (!t && !img) return no(s, 400, 'Type a message first.');
     if (!limit('dms' + k, 30, 6e4) || (img && !limit('dmi' + k, 40, 864e5))) return no(s, 429, 'You are sending too fast.');
-    const id = run('INSERT INTO dm(a,b,t,at,re,img) VALUES(?,?,?,?,?,?)', k, p.ckey, t, Date.now(), +b.re || null, img).lastInsertRowid; typing.delete(k + '>' + p.ckey);
+    const id = run('INSERT INTO dm(a,b,t,at,re,img) VALUES(?,?,?,?,?,?)', k, p.ckey, t, Date.now(), +b.re || null, img).lastInsertRowid; typing.delete(k + '>' + p.ckey); autoReply(k, p.ckey);
     const from = safe(() => get('SELECT name FROM su WHERE ckey=?', k).name, 'a member');
     push(p.ckey, safe(() => get('SELECT sub FROM eng_push WHERE ckey=?', p.ckey)), { title: 'New message from ' + from, body: 'Open Moniestem to read it.', tag: 'dm-' + id, url: './#chat' });
     s.json({ ok: true });
@@ -274,4 +290,79 @@ else (function start() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) badge(); });
   navigator.serviceWorker?.addEventListener('message', badge);
   box.addEventListener('close', badge); addEventListener('hashchange', link); badge(); link();
+})();
+
+/* ---- reply suggestions: the person picks one, edits it or writes their own ---- */
+if (typeof window !== 'undefined') (() => {
+  const R = [
+    [/invoice|receipt|#INV:/i, ['Sure, I will send your invoice shortly.', 'Please confirm the name to put on the invoice.']],
+    [/how much|price|cost|₦|last price|discount/i, ['The price is ₦', 'I can give a small discount if you buy more.', 'That is my best price for this quality.']],
+    [/available|in stock|still have|do you have/i, ['Yes, it is available.', 'Sorry, it is out of stock now.', 'How many do you need?']],
+    [/deliver|shipping|waybill|location|address|where/i, ['Where should it be delivered?', 'Delivery takes 2 to 3 working days.', 'My location is ']],
+    [/paid|payment|transfer|sent the money/i, ['Thank you. Let me confirm the payment.', 'Payment received, thank you.', 'I have not seen it yet. Please check and confirm.']],
+    [/complain|bad|damaged|wrong|not working|late|refund|angry|disappoint/i, ['I am sorry about this. Please tell me what happened.', 'Could you send a photo so I can help?', 'I will sort this out for you today.']],
+    [/thank/i, ['You are welcome.', 'My pleasure. Come again.']],
+    [/^\W*(hi|hello|hey|good (morning|afternoon|evening))/i, ['Hello, how can I help you?', 'Good day. Thanks for reaching out.']],
+    [/\?\s*$/, ['Yes, that is fine.', 'No, sorry.', 'Let me check and get back to you.']]
+  ];
+  const BASE = ['Okay, thank you.', 'Let me get back to you shortly.', 'Please can you explain more?'];
+  let box, off = null;
+  const css = document.createElement('style');
+  css.textContent = '#dmsg{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#0f1b30;color:#f1f5f9;border-top:1px solid #ffffff1f;border-radius:16px 16px 0 0}#dmsg .h{display:flex;justify-content:space-between;align-items:center;font:700 12px system-ui,sans-serif;color:#f3dc9a}#dmsg .r{display:flex;gap:8px;overflow-x:auto}#dmsg button{flex:0 0 auto;max-width:80%;border:1px solid #ffffff2e;border-radius:999px;background:#ffffff12;color:#fff;padding:9px 13px;font:13px system-ui,sans-serif;text-align:left;cursor:pointer}#dmsg .h button{border:0;background:none;color:#a9b9d4;padding:2px 4px}#dmsg small{color:#fca5a5;font-size:12px}';
+  document.head.append(css);
+  const hide = () => { if (box) { box.remove(); box = null; } };
+  function update(inp) {
+    const form = document.getElementById('dmform'), list = document.getElementById('dmlist'); if (!form || !list) return;
+    const msgs = [...list.querySelectorAll('.dmm:not(.me):not(.dmdots)')], last = msgs.length ? msgs[msgs.length - 1].textContent.trim() : '';
+    const typed = inp.value.trim(), t = typed.toLowerCase();
+    let tip = '';
+    if (/\b(pin|otp|password|bvn|cvv)\b/i.test(typed)) tip = 'Never share your PIN, OTP, password or BVN in chat.';
+    else if (/\b(idiot|stupid|fool|mumu|ode|useless|nonsense)\b/i.test(typed)) tip = 'This may offend. A calm reply works better.';
+    if (off === last && !tip) return hide();
+    let list2 = ((R.find(r => r[0].test(last)) || [])[1] || []).concat(BASE);
+    if (t) list2 = list2.filter(s => s.toLowerCase().startsWith(t) && s.toLowerCase() !== t);
+    list2 = list2.slice(0, 4);
+    if (!list2.length && !tip) return hide();
+    if (!box) { box = document.createElement('div'); box.id = 'dmsg'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Suggested replies'); box.onpointerdown = e => e.preventDefault(); }
+    if (box.nextElementSibling !== form) form.before(box);
+    box.innerHTML = '<div class="h"><span>Suggested replies</span><button type="button" data-x>Write my own ✕</button></div>' + (tip ? '<small></small>' : '') + '<div class="r"></div>';
+    if (tip) box.querySelector('small').textContent = tip;
+    for (const s of list2) { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; box.querySelector('.r').append(b); }
+    box.onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.hasAttribute('data-x')) { off = last; hide(); }
+      else { inp.value = b.textContent; off = last; hide(); inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      inp.focus();
+    };
+  }
+  for (const ev of ['focusin', 'input']) document.addEventListener(ev, e => { if (e.target.id === 'dmin') update(e.target); });
+  document.addEventListener('focusout', e => { if (e.target.id === 'dmin') setTimeout(() => { if (document.activeElement !== e.target) hide(); }, 200); });
+  document.addEventListener('submit', e => { if (e.target.id === 'dmform') hide(); }, true);
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#dmsend')) hide(); }, true);
+})();
+
+/* ---- auto-reply setting, shown above the conversation list ---- */
+if (typeof window !== 'undefined') (() => {
+  let saved = null, busy = false;
+  const api = async body => {
+    let tok = ''; try { tok = JSON.parse(localStorage.getItem('w17tok')) || ''; } catch (e) {}
+    const r = await fetch(((window.W17_AUTH || {}).api || '').replace(/\/$/, '') + '/dm/auto', { method: body ? 'POST' : 'GET', headers: { Authorization: 'Bearer ' + tok, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body) });
+    const j = await r.json(); if (!j.ok) throw new Error(j.msg || j.error || 'Could not save.'); return j.t;
+  };
+  const label = b => { b.textContent = 'Auto-reply when away: ' + (saved ? 'ON' : 'OFF') + '  ›'; };
+  new MutationObserver(() => {
+    const list = document.getElementById('dmlist'), back = document.getElementById('dmback'); if (!list || !back) return;
+    let b = document.getElementById('dmauto');
+    if (!back.hidden) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement('button'); b.id = 'dmauto'; b.type = 'button';
+    b.style.cssText = 'display:block;width:calc(100% - 20px);margin:8px 10px;padding:11px 14px;border-radius:14px;border:1px solid rgba(15,118,110,.35);background:rgba(20,184,166,.1);color:inherit;font:600 13px system-ui,sans-serif;text-align:left;flex:0 0 auto';
+    label(b); list.before(b);
+    if (saved === null && !busy) { busy = true; api().then(t => { saved = t; label(b); }).catch(() => {}).finally(() => { busy = false; }); }
+    b.onclick = async () => {
+      const v = await window.uiPrompt('Your auto-reply when you are away. Clear the box and tap OK to turn it off.', saved || 'Thank you for your message. I am away now and will reply soon.');
+      if (v === null) return;
+      try { saved = await api({ t: v }); label(b); } catch (e) { alert(e.message); }
+    };
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
 })();
