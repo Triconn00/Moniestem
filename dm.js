@@ -260,6 +260,8 @@ else (function start() {
     if (!peer && q.length > 1) wait = setTimeout(async () => { const s = q; try { const j = await mkApi('/social/feed?' + new URLSearchParams({ q: s, limit: 1 })); if (s === q && !peer) { people = j.people; draw(); } } catch (x) {} }, 350); };
   const fit = () => { const v = window.visualViewport; if (!v) return; const small = innerWidth < 600 && box.open; box.style.height = small ? v.height + 'px' : ''; box.style.marginTop = small ? v.offsetTop + 'px' : ''; box.style.marginBottom = small ? 'auto' : ''; };
   window.visualViewport?.addEventListener('resize', fit);
+  window.visualViewport?.addEventListener('scroll', fit);
+  box.addEventListener('focusin', () => setTimeout(() => { fit(); document.activeElement?.scrollIntoView({ block: 'nearest' }); }, 350));
 
   function show(total, dm) {
     total = Number(total) || 0; dm = Number(dm) || 0;

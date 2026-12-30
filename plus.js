@@ -289,6 +289,16 @@ ${d},${d} .sh{background:#12213a!important}${d} :is(input,textarea,select){backg
       if (x[1] === 'View once photo') { const mine = m.classList.contains('me');
         const v = btn(mine ? '① View once photo sent' : '① Tap to view once', 'View once photo', () => mine ? alert('Only the recipient can open it, one time.') : viewOnce(x[2])); v.className = 'dmx-file'; return n.replaceWith(v); }
       if (x[1].startsWith('Voice note')) return n.replaceWith(player(x[2], x[1]));
+      const ext = (x[1].match(/\.(mp4|webm|mov)$/i) || [])[1];
+      if (ext) { // videos play inside the chat, exactly as sent
+        const v = btn('▶ Play video', 'Play video', async () => {
+          v.disabled = true;
+          try { const r = await fetch(api() + '/dmx/file/' + x[2], { headers: auth() }); if (!r.ok) throw 0;
+            const e = ext.toLowerCase(), el = Object.assign(document.createElement('video'), { controls: true, playsInline: true, autoplay: true });
+            el.style.cssText = 'display:block;width:240px;max-width:100%;max-height:60vh;border-radius:12px;background:#000';
+            el.src = URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: e === 'mov' ? 'video/quicktime' : 'video/' + e })); v.replaceWith(el);
+          } catch (err) { v.disabled = false; alert('Video not available.'); }
+        }); v.className = 'dmx-file'; return n.replaceWith(v); }
       const b = btn('file', 'Download file', async () => {
         const r = await fetch(api() + '/dmx/file/' + x[2], { headers: auth() }); if (!r.ok) return alert('File not available.');
         const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = x[1]; a.click();
