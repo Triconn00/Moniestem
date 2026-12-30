@@ -261,6 +261,8 @@ else (function start() {
   const fit = () => { const v = window.visualViewport; if (!v) return; const small = innerWidth < 600 && box.open; box.style.height = small ? v.height + 'px' : ''; box.style.marginTop = small ? v.offsetTop + 'px' : ''; box.style.marginBottom = small ? 'auto' : ''; };
   window.visualViewport?.addEventListener('resize', fit);
   window.visualViewport?.addEventListener('scroll', fit);
+  // Size the chat as soon as it opens, so the typing box is never under the browser's toolbar.
+  new MutationObserver(() => { fit(); setTimeout(fit, 400); }).observe(box, { attributes: true, attributeFilter: ['open'] });
   box.addEventListener('focusin', () => setTimeout(() => { fit(); document.activeElement?.scrollIntoView({ block: 'nearest' }); }, 350));
 
   function show(total, dm) {
