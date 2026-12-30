@@ -262,6 +262,7 @@ else (function start() {
   window.visualViewport?.addEventListener('resize', fit);
 
   function show(total, dm) {
+    total = Number(total) || 0; dm = Number(dm) || 0;
     const f = n => n > 99 ? '99+' : n ? String(n) : '';
     fab.querySelector('b').textContent = f(dm);
     window.W17_unread = f(dm); document.querySelectorAll('.cmmsg').forEach(b => b.dataset.n = f(dm));

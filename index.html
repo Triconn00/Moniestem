@@ -1296,6 +1296,7 @@ ${stGo('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M10 8l6 4-6 4z','Welcome tour','See t
 ${stGo('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 11v6M12 7v1','About','What Moniestem does',"data-h='about'")}
 ${stGo('M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z','Privacy','How your information is handled',"data-h='privacy'")}
 <a class='st stgo' href='terms.html' target='_blank' rel='noopener'>${stIc('M6 3h9l4 4v14H6zM9 11h7M9 15h7')}<span class='stt'><b>Terms of use</b><small>Rules for using Moniestem</small></span><em aria-hidden='true'>\u203a</em></a></div>
+${u&&(window.W17_AUTH||{}).api?`<h4>Account security</h4><div class='stg-c'>${stGo('M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3','Change password','Also signs out your other devices',"id='chp'")}${stGo('M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14','Delete account','Permanently remove your account',"id='dacc'")}</div>`:''}
 <h4>Data on this device</h4><div class='stg-c'>
 ${stGo('M12 4v11M7 11l5 5 5-5M5 20h14','Download my data','Save a copy of your progress and preferences',"id='exp'")}
 ${stRow('M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14','Clear device data','Removes saved progress, contacts and preferences from this device',"<button class='stdg' id='clr'>Clear</button>")}</div>
@@ -2343,7 +2344,7 @@ function mkTab(t,focus){MK.tab=t;document.querySelectorAll('.mktabs button').for
  else{if(t==='overview')mkOvUI();if(t==='analytics')mkStatUI();if(t==='audience'){const c=MK.api;if(c&&c._rf)c._rf()}}
  mkModeUI()}
 function mkSub(s){MK.sub=s;if(s==='biz')mkBzLoad();document.querySelectorAll('#mksub button').forEach(b=>b.classList.toggle('on',b.dataset.sub===s));document.querySelectorAll('#mkp-community [data-s]').forEach(d=>d.hidden=d.dataset.s!==s)}
-function mkOvUI(){const el=mkEl('mkov');if(!el)return;const L=mkCons(),sent=L.filter(c=>c.s===1).length,u=typeof ACC!=='undefined'&&ACC.cur(),fr=MK.rs?MK.rs.joined:(u&&u.friends?u.friends.length:0),tot=MKCAL.reduce((a,w)=>a+w[1].length,0),dn=Object.keys(MKS.cal).filter(k=>MKS.cal[k]).length,
+function mkOvUI(){const el=mkEl('mkov');if(!el)return;const L=mkCons(),sent=L.filter(c=>c.s===1).length,u=typeof ACC!=='undefined'&&ACC.cur(),fr=Number(MK.rs?MK.rs.joined:(u&&u.friends?u.friends.length:0))||0,tot=MKCAL.reduce((a,w)=>a+w[1].length,0),dn=Object.keys(MKS.cal).filter(k=>MKS.cal[k]).length,
  rec=L.filter(c=>c.s===1&&c.h).sort((a,b)=>b.h<a.h?-1:1).slice(0,4),todo=[];MKCAL.forEach((w,wi)=>w[1].forEach((t,ti)=>{if(!MKS.cal[wi+'-'+ti]&&todo.length<3)todo.push(t)}));
  const next=!L.length?['Add your first contacts','Import up to 1,000 contacts. They stay on this device.','audience','Add contacts']:sent<L.length?['Message your next contacts',(L.length-sent)+' of your '+L.length+' contacts have not been messaged yet.','campaigns','Start a campaign']:['Share to social channels','Everyone on your list is messaged. Reach new people on your channels.','channels','Open Channels'];
  el.innerHTML=`<div class='rfg mkkp'><div><b>${L.length}</b><small>Contacts</small></div><div><b>${sent}</b><small>Messaged</small></div><div><b>${fr}</b><small>Joined</small></div></div>
@@ -2361,7 +2362,7 @@ const _mkov0=mkOvUI;mkOvUI=function(){_mkov0();const el=mkEl('mkov');if(!el)retu
  const k=el.querySelector('.mkkp');if(k)k.insertAdjacentHTML('afterend',`<div class='mkgoal'><div class='mkring' style='--p:${Math.min(100,t/g*100)}'><b>${t}</b></div><div><b>Today's outreach</b><small>${t} of ${g} messages. ${t>=g?'Goal reached.':(g-t)+' to go.'}</small><button class='mkl' data-goal>Change goal</button></div></div>`);
  const c=el.querySelector('.mkcta');if(c)c.insertAdjacentHTML('afterend',`<div class='mkqa'>${[['audience','Add contacts','M12 5v14M5 12h14'],['campaigns','New campaign','M4 20l4-1 11-11-3-3L5 16z'],['channels','Share now','M4 12v7h16v-7M12 3v12M8 7l4-4 4 4'],['community','Marketplace','M4 9l1-5h14l1 5M5 9v11h14V9M9 20v-6h6v6']].map(q=>`<button data-go='${q[0]}'><svg viewBox='0 0 24 24' aria-hidden='true'><path d='${q[2]}'/></svg>${q[1]}</button>`).join('')}</div><div class='sec2'>Last 7 days</div><div class='mkcard'>${mkBars(mkWeek())}</div>`);
  const o=el.onclick;el.onclick=e=>{if(e.target.closest('[data-goal]')){const a=[10,20,30,50];MKS.goal=a[(a.indexOf(g)+1)%4];mkSave();mkOvUI();return}o&&o(e)}};
-const _mkst0=mkStatUI;mkStatUI=function(){_mkst0();const el=mkEl('mkst');if(!el)return;const L=mkCons(),sent=L.filter(c=>c.s===1).length,u=typeof ACC!=='undefined'&&ACC.cur(),fr=MK.rs?MK.rs.joined:(u&&u.friends?u.friends.length:0),rate=MK.rs&&MK.rs.clicks?Math.round(fr/MK.rs.clicks*100):(sent?Math.round(fr/sent*100):0);
+const _mkst0=mkStatUI;mkStatUI=function(){_mkst0();const el=mkEl('mkst');if(!el)return;const L=mkCons(),sent=L.filter(c=>c.s===1).length,u=typeof ACC!=='undefined'&&ACC.cur(),fr=Number(MK.rs?MK.rs.joined:(u&&u.friends?u.friends.length:0))||0,rate=MK.rs&&MK.rs.clicks?Math.round(fr/MK.rs.clicks*100):(sent?Math.round(fr/sent*100):0);
  el.insertAdjacentHTML('afterbegin',`<div class='mkkp mk2'><div><b>${rate}%</b><small>${MK.rs?'Joined per click':'Joined per message'}</small></div>${MK.rs?`<div><b>${MK.rs.clicks}</b><small>Link clicks</small></div>`:''}<div><b>${L.length?Math.round(sent/L.length*100):0}%</b><small>Contacts reached</small></div></div><div class='sec2'>Outreach, last 7 days</div><div class='mkcard'>${mkBars(mkWeek())}<small class='mut'>Based on the date you marked each contact as messaged.</small></div>${MK.rs?`<div class='sec2'>Link clicks, last 7 days</div><div class='mkcard'>${mkBars(mkWeek().map(w=>[w[0],((MK.rs.days||[]).find(d=>d.day===w[0])||{n:0}).n]))}<small class='mut'>Unique visitors per day. Joined and clicks are counted by the server.</small></div>`:''}`)};
 function mkCtUI(){const el=mkEl('mkct');if(!el)return;const L=mkCons(),seen={},dup=L.filter(c=>{const k=c.p||c.e;if(!k)return false;if(seen[k])return true;seen[k]=1;return false}).length,f0=MK.msf||'';
  el.innerHTML=`<div class='mkcard'><input id='mkcq2' type='search' class='mki' placeholder='Search ${L.length} contacts' aria-label='Search contacts' value='${escA(MK.cq2||'')}'><div class='mkfl'>${[['','All'],['m','Messaged'],['n','To message']].map(f=>`<button class='chip ${f0===f[0]?'on':''}' data-f='${f[0]}'>${f[1]}</button>`).join('')}</div><div class='mkrow'><button class='btn' data-x='csv' ${L.length?'':'disabled'}>Export CSV</button><button class='btn' data-x='dup' ${dup?'':'disabled'}>${dup?'Remove '+dup+' duplicate'+(dup>1?'s':''):'No duplicates'}</button></div></div>`;
@@ -2594,7 +2595,7 @@ function mkCardDraw(){const cv=mkEl('mkcv');if(!cv)return;const x=cv.getContext(
   const n=mkEl('mkqn');if(n)n.textContent=q?'':'Link is long, QR skipped.'}
 
 /* ---- progress ---- */
-function mkStatUI(){const el=mkEl('mkst');if(!el)return;const L=mkCons(),sent=L.filter(c=>c.s===1).length,u=typeof ACC!=='undefined'&&ACC.cur(),fr=MK.rs?MK.rs.joined:(u&&u.friends?u.friends.length:0),by={};L.forEach(c=>{if(c.z&&PLC[c.z]){by[c.z]=by[c.z]||[0,0];by[c.z][0]++;if(c.s===1)by[c.z][1]++}});
+function mkStatUI(){const el=mkEl('mkst');if(!el)return;const L=mkCons(),sent=L.filter(c=>c.s===1).length,u=typeof ACC!=='undefined'&&ACC.cur(),fr=Number(MK.rs?MK.rs.joined:(u&&u.friends?u.friends.length:0))||0,by={};L.forEach(c=>{if(c.z&&PLC[c.z]){by[c.z]=by[c.z]||[0,0];by[c.z][0]++;if(c.s===1)by[c.z][1]++}});
  el.innerHTML=`<div class='rfg'><div><b>${L.length}</b><small>Contacts</small></div><div><b>${sent}</b><small>Messaged</small></div><div><b>${fr}</b><small>Friends joined</small></div></div>${Object.keys(by).length?`<div class='mkl2'>${Object.keys(by).map(k=>`<div class='mkr'><span><b>${escA(PLC[k].n)}</b><small>${by[k][1]} of ${by[k][0]} messaged</small></span></div>`).join('')}</div>`:''}<small class='mut'>"Friends joined" counts people who signed up with your link. Open Refer and earn to see them.</small><button class='btn' data-h='refer' style='margin-top:6px'>🎁 Open Refer and earn</button>`}
 
 /* ---- playbook + calendar ---- */
@@ -2970,7 +2971,7 @@ bx.forEach((b,i)=>{b.oninput=()=>{const d=b.value.replace(/\D/g,'');if(d.length>
 q('rs').onclick=()=>{rc++;send()};q('bk').onclick=()=>{clearInterval(CD);back()};send()}
 function chgPin(){askPin('Current PIN','Enter your current PIN to change it.',()=>otp('Confirm with a code',null,()=>{lg('PIN change verified');setup()},sec),sec)}
 function forgotPin(){const u=ACC.cur();view(`<button class='back' id='bk'>← Back</button><h2 class='pt'>Reset wallet PIN</h2><p class='mut'>Confirm your account password, then enter a one-time code.</p><div class='tf'><label>Account password<input id='fpw' type='password' autocomplete='current-password'></label></div><div class='acts'><button class='btn gl' id='go'>Continue</button></div>`);
-document.getElementById('bk').onclick=enter;document.getElementById('go').onclick=async()=>{const c=await gpost('/auth/login',{id:u.contact,password:document.getElementById('fpw').value}).catch(()=>null);if(!c||!c.ok){lg('Wrong password on PIN reset');toast((c&&c.msg)||'Could not reach the server.');return}LW('w17tok',c.token);otp('Confirm it is you',null,()=>{lg('PIN reset verified');setup()},enter)}}
+document.getElementById('bk').onclick=enter;document.getElementById('go').onclick=async()=>{const c=await fetch((window.W17_AUTH||{}).api.replace(/\/$/,'')+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:u.contact,password:document.getElementById('fpw').value})}).then(r=>r.json()).catch(()=>null);if(!c||!c.ok){lg('Wrong password on PIN reset');toast((c&&c.msg)||'Could not reach the server.');return}LW('w17tok',c.token);otp('Confirm it is you',null,()=>{lg('PIN reset verified');setup()},enter)}}
 function enter(){const u=ACC.cur();if(!u){toast('Log in to use your wallet');location.hash='';return}ld();if(LIVE())return Lenter();if(!W.pin)return setup();if(unl())return dash();const bio=!!(u.bio||W.cred);askPin('Unlock wallet','Enter your wallet PIN'+(bio?' or use your face or fingerprint':'')+'.',()=>{SES=Date.now()+3e5;lg('Wallet unlocked');dash()},()=>{location.hash=''},null,bio,true)}
 const ST=[['Request received','Securing your transfer',8],['Identity verified','PIN, biometric and code passed',22],['Wallet debited','Funds held safely',40],['Routed via interbank switch','On its way to the bank',62],['Beneficiary bank received','Awaiting credit',84],['Credited to account','Money has arrived',100]];
 async function track(){if(LIVE())return Ltrack();const s=S,f=fee(s.amt),st=stamp(s.amt),tot=s.amt+f+st,ref='ME'+Date.now().toString().slice(-8)+dg(4),sid=dg(30);
@@ -4250,7 +4251,7 @@ body:has(.mm) .nv{display:none!important}body:has(.mm){background:#F7F9FC}
 <script>/* Homepage: Marketplace sits beside the model button. */
 (()=>{const A=document.getElementById('app');const place=()=>{const m=A.querySelector('.dg .dgc');if(!m||m.parentElement.classList.contains('hmrow'))return;const r=document.createElement('div');r.className='hmrow';m.before(r);const b=document.createElement('button');b.id='shgo';b.type='button';b.className='btn gl';b.dataset.h='shop';b.textContent='Marketplace';r.append(m,b)};new MutationObserver(place).observe(A,{childList:true,subtree:true});place()})()</script><style id="mmhome-css">#app .mm .mmcats>.mmhome{position:sticky;left:0;z-index:3;background:#F7F9FC;box-shadow:6px 0 8px -6px #0005}#app .mm .mmcats>.mmhome i{display:block;width:58px;height:58px;margin:0 auto 5px;border:0;border-radius:50%;padding:0;background:none}#app .mm .mmcats>.mmhome i svg{display:block;width:100%;height:100%;fill:initial;stroke:none}@media(prefers-color-scheme:dark){#app .mm .mmcats>.mmhome{background:var(--bg,#0d1420)}}</style>
 <script src="community.js?v=19" defer></script>
-<script src="dm.js?v=13" defer></script><script src="plus.js?v=32" defer></script><script src="invoice.js?v=7" defer></script><script src="autopilot.js?v=3" defer></script>
+<script src="dm.js?v=14" defer></script><script src="plus.js?v=32" defer></script><script src="invoice.js?v=7" defer></script><script src="autopilot.js?v=3" defer></script>
 <style>
 #mksub{overflow-x:auto}#mksub button{flex:1 0 auto;min-width:31%;white-space:nowrap}
 .xs{scrollbar-width:none}.xs::-webkit-scrollbar{display:none}
@@ -4580,4 +4581,33 @@ html body #app .bgs .bg.bpd{opacity:.82 !important}
 <script>try{Object.values(ACC.all()).forEach(u=>{if(u.pw||u.salt)ACC.put(u)});localStorage.removeItem('w17synced')}catch(e){}
 addEventListener('load',async()=>{try{const t=LS('w17tok',''),api=((window.W17_AUTH||{}).api||'').replace(/\/$/,'');if(!t||!api)return;const r=await fetch(api+'/mod/me',{headers:{Authorization:'Bearer '+t}});if(r.status===401&&LS('w17tok','')===t){LW('w17tok','');logout();alert('Your login has expired. Please log in again.')}}catch(e){}})</script>
 <style>body:has(.ob) .xsi{display:none!important}</style>
+<style>
+html body:has(#hdmsg) #dmfab{display:none!important}
+body:has(#mkbd .cmmsg) #mksub{display:none!important}
+body:has(#mkov) button.back[data-h='']{display:none!important}
+.cm label:has(>input[type=file]:not([data-up])){display:block;cursor:pointer}
+.cm label>input[type=file]:not([data-up]){position:absolute;opacity:0;width:1px;height:1px}
+.cm label:has(>input[type=file]:not([data-up]))::after{content:'＋ Add photo or video';display:inline-block;margin-top:8px;padding:10px 16px;border-radius:99px;border:1px solid #0B2545;font-weight:700}
+.cm label:has(>input[type=file]:focus-visible)::after{outline:2px solid #D4A537}
+@media (prefers-color-scheme:dark){.cm label:has(>input[type=file]:not([data-up]))::after{border-color:#D4A537}}
+</style>
+<style>
+html body header.top .brand{font-size:17px!important;background:none!important;color:#0B2545!important;-webkit-text-fill-color:#0B2545}
+@media (max-width:389px){html body header.top .brand{font-size:14.5px!important}}
+html[data-theme="dark"] body header.top .brand{color:#fff!important;-webkit-text-fill-color:#fff}
+@media (prefers-color-scheme:dark){html:not([data-theme="light"]) body header.top .brand{color:#fff!important;-webkit-text-fill-color:#fff}}
+</style>
+<style>
+.cm label:has(>input[type=file]:not([data-up])){position:relative}
+html body .cm label>input[type=file]:not([data-up]){left:0!important;top:0!important;width:1px!important;min-width:0!important;padding:0!important;border:0!important}
+@media (max-width:374px){html body .hmrow>.btn{white-space:normal!important;font-size:13px!important;padding-left:8px!important;padding-right:8px!important;line-height:1.25}}
+</style>
+<script>document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#chp,#dacc');if(!b)return;const del=b.id==='dacc';
+const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class='sheet'><h3>${del?'Delete account':'Change password'}</h3>${del?"<p class='mut'>This cannot be undone. Withdraw your wallet money and finish your orders first. Some payment records are kept.</p>":''}<div class='tf'><label>Current password<input id='cp1' type='password' autocomplete='current-password'></label></div><div class='tf'><label>${del?'Type DELETE to confirm':'New password (8 or more characters)'}<input id='cp2' type='${del?'text':'password'}' autocomplete='${del?'off':'new-password'}'></label></div><p class='mut' id='cpm' role='alert'></p><button class='btn' id='cpgo'>${del?'Delete my account':'Save password'}</button> <button class='btn gl' id='cpx'>Cancel</button></div>`;document.body.appendChild(o);
+const $q=id=>o.querySelector(id);$q('#cpx').onclick=()=>o.remove();
+$q('#cpgo').onclick=async()=>{const pw=$q('#cp1').value,v=$q('#cp2').value,m=$q('#cpm');if(del?v!=='DELETE':v.length<8){m.textContent=del?'Type DELETE in capitals.':'Use at least 8 characters.';return}
+$q('#cpgo').disabled=true;try{const r=await fetch((window.W17_AUTH||{}).api.replace(/\/$/,'')+(del?'/auth/delete':'/auth/change'),{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+LS('w17tok','')},body:JSON.stringify(del?{password:pw}:{password:pw,next:v})}),j=await r.json();
+if(!j.ok){m.textContent=j.msg||'Something went wrong.';$q('#cpgo').disabled=false;return}
+if(del){const u=ACC.cur(),all=LS('w17users',{});if(u){delete all[u.id];LW('w17users',all)}LW('w17tok','');LW('w17bio','');LW('w17u','');location.hash='';location.reload()}else{LW('w17tok',j.token);o.remove();alert('Password changed.')}}
+catch(x){m.textContent='Could not reach the server.';$q('#cpgo').disabled=false}}});</script>
 </body></html>
