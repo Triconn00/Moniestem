@@ -4616,4 +4616,17 @@ catch(x){m.textContent='Could not reach the server.';$q('#cpgo').disabled=false}
 <script>window.W17_save=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
 document.addEventListener('click',async e=>{if(!(e.target.closest&&e.target.closest('#lall'))||!confirm('Log out of all devices, including this one?'))return;
 try{const r=await fetch((window.W17_AUTH||{}).api.replace(/\/$/,'')+'/auth/logout-all',{method:'POST',headers:{Authorization:'Bearer '+LS('w17tok','')}}),j=await r.json();if(!j.ok)return alert(j.msg||'Something went wrong.');LW('w17tok','');LW('w17bio','');LW('w17u','');location.hash='';location.reload()}catch(x){alert('Could not reach the server.')}});</script>
+<script>(()=>{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
+let ev=null;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+const bar=document.createElement('div');bar.id='getapp';bar.setAttribute('role','region');bar.setAttribute('aria-label','Install app');
+bar.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:2147483000;background:#0B2545;color:#fff;border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #0006;font:600 14px/1.35 system-ui';
+bar.innerHTML="<span style='flex:1'>Install the Moniestem app<small id='getapp-t' style='display:block;font-weight:400;opacity:.85'></small></span><button id='getapp-go' style='background:#F4B942;color:#0B2545;border:0;border-radius:99px;padding:10px 16px;font:800 14px system-ui'>Install</button><button id='getapp-x' aria-label='Close' style='background:none;border:0;color:#fff;font-size:22px;padding:4px 6px'>×</button>";
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+const t=bar.querySelector('#getapp-t');
+const show=()=>{if(!bar.isConnected){t.textContent='';document.body.appendChild(bar)}};
+bar.querySelector('#getapp-x').onclick=()=>bar.remove();
+bar.querySelector('#getapp-go').onclick=async()=>{if(ev){const p=ev;ev=null;try{p.prompt();await p.userChoice;return}catch(x){}}
+t.textContent=ios?'Tap Share, then “Add to Home Screen”.':'Open the browser menu, then tap “Install app” or “Add to Home screen”.'};
+show();addEventListener('hashchange',show);addEventListener('pageshow',show);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)show()})})();</script>
 </body></html>
