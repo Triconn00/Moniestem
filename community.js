@@ -368,6 +368,8 @@ ${r} #mkbd .cm :is(nav button.on,.sub button.on,.fb){background:#D4A537!importan
 ${r} #mkbd.tp{background:transparent!important;color:#e8edf6}
 ${r} #mkbd.tp :is(.mkcard,.mkr,.mkz button:not(.on),.chip:not(.on),input,textarea,select,summary,.cm .fb){background:#12213a!important;color:#e8edf6!important;border-color:#24344f!important}
 ${r} #mkbd.tp .mkr small{color:#e8edf6}
+${r} #mkbd.tp{--card:#12213a;--ink:#e8edf6;--mut:#a9b6cc;--line:#24344f}
+${r} body .xsi button{background:#12213a!important;color:#e8edf6!important;border-color:#24344f!important}
 ${r} body #dm{background:#0b1426;color:#e8edf6}
 ${r} body #dm :is(footer,#dmsheet,.dmrow,.dmm:not(.me),#dmin){background:#12213a!important;color:#e8edf6;border-color:#24344f}`;
 s.textContent+=dark('html[data-theme="dark"]')+'@media (prefers-color-scheme:dark){'+dark('html:not([data-theme="light"])')+'}';

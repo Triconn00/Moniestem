@@ -86,7 +86,15 @@ else (() => {
     c.total = total; return c;
   }
   const blob = (c, type) => new Promise(r => c.toBlob(r, type || 'image/png', 0.92));
-  function save(name, b) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
+  // Phones: open the share menu first, because installed apps often ignore download links
+  async function save(name, b) {
+    const f = new File([b], name, { type: b.type });
+    if (/Android|iPhone|iPad/.test(navigator.userAgent) && navigator.canShare?.({ files: [f] })) {
+      try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    download(name, b);
+  }
+  function download(name, b) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
   async function pdf(c) {
     const img = new Uint8Array(await (await blob(c, 'image/jpeg')).arrayBuffer()), h = Math.round(595 * c.height / c.width), draw = `q 595 0 0 ${h} 0 0 cm /I Do Q`;
     const parts = [], off = []; let n = 0; const add = p => { parts.push(p); n += p.length; }, obj = (i, s) => { off[i] = n; add(`${i} 0 obj\n${s}\nendobj\n`); };
@@ -124,7 +132,7 @@ ${req ? `<button class="mni-b" data-a="chat">${IC.send}Share to buyer’s privat
         if (a === 'png') save(v.no + '.png', await blob(c));
         else if (a === 'pdf') save(v.no + '.pdf', await pdf(c));
         else if (a === 'chat') { b.disabled = true; await api('/dm/do', { h: req.handle, t: `Invoice ${v.no} · ${money(c.total)}`, img: small(c) }); say('Sent to the buyer’s private chat.'); }
-        else if (a === 'share') { const file = new File([await blob(c)], v.no + '.png', { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: msg }); else { save(file.name, file); say('Image saved. Attach it in your app.'); } }
+        else if (a === 'share' || (a === 'wa' && navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] }))) { const file = new File([await blob(c)], v.no + '.png', { type: 'image/png' }); if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: msg }); else { save(file.name, file); say('Image saved. Attach it in your app.'); } }
         else {
           const to = P.querySelector('[data-to]').value.trim(), t = encodeURIComponent(msg);
           const num = to.replace(/\D/g, '').replace(/^0/, '234');
