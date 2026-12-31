@@ -4254,7 +4254,7 @@ body:has(.mm) .nv{display:none!important}body:has(.mm){background:#F7F9FC}
 <script>/* Homepage: Marketplace sits beside the model button. */
 (()=>{const A=document.getElementById('app');const place=()=>{const m=A.querySelector('.dg .dgc');if(!m||m.parentElement.classList.contains('hmrow'))return;const r=document.createElement('div');r.className='hmrow';m.before(r);const b=document.createElement('button');b.id='shgo';b.type='button';b.className='btn gl';b.dataset.h='shop';b.textContent='Marketplace';r.append(m,b)};new MutationObserver(place).observe(A,{childList:true,subtree:true});place()})()</script><style id="mmhome-css">#app .mm .mmcats>.mmhome{position:sticky;left:0;z-index:3;background:#F7F9FC;box-shadow:6px 0 8px -6px #0005}#app .mm .mmcats>.mmhome i{display:block;width:58px;height:58px;margin:0 auto 5px;border:0;border-radius:50%;padding:0;background:none}#app .mm .mmcats>.mmhome i svg{display:block;width:100%;height:100%;fill:initial;stroke:none}@media(prefers-color-scheme:dark){#app .mm .mmcats>.mmhome{background:var(--bg,#0d1420)}}</style>
 <script src="community.js?v=19" defer></script>
-<script src="dm.js?v=17" defer></script><script src="plus.js?v=33" defer></script><script src="invoice.js?v=7" defer></script><script src="autopilot.js?v=4" defer></script>
+<script src="dm.js?v=18" defer></script><script src="plus.js?v=33" defer></script><script src="invoice.js?v=7" defer></script><script src="autopilot.js?v=4" defer></script>
 <style>
 #mksub{overflow-x:auto}#mksub button{flex:1 0 auto;min-width:31%;white-space:nowrap}
 .xs{scrollbar-width:none}.xs::-webkit-scrollbar{display:none}
@@ -4621,10 +4621,17 @@ let ev=null;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const bar=document.createElement('div');bar.id='getapp';bar.setAttribute('role','region');bar.setAttribute('aria-label','Install app');
 bar.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:2147483000;background:#0B2545;color:#fff;border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #0006;font:600 14px/1.35 system-ui';
 bar.innerHTML="<span style='flex:1'>Install the Moniestem app<small id='getapp-t' style='display:block;font-weight:400;opacity:.85'></small></span><button id='getapp-go' style='background:#F4B942;color:#0B2545;border:0;border-radius:99px;padding:10px 16px;font:800 14px system-ui'>Install</button><button id='getapp-x' aria-label='Close' style='background:none;border:0;color:#fff;font-size:22px;padding:4px 6px'>×</button>";
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(done)installed(false)});
 const t=bar.querySelector('#getapp-t');
-const show=()=>{if(!bar.isConnected){t.textContent='';document.body.appendChild(bar)}};
-bar.querySelector('#getapp-x').onclick=()=>bar.remove();
+const go=bar.querySelector('#getapp-go'),title=t.previousSibling;
+const get=k=>{try{return localStorage.getItem(k)}catch(x){return null}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(x){}};
+let done=get('getapp-done')==='1',shut=Date.now()-(+get('getapp-shut')||0)<6048e5;
+const paint=()=>{title.textContent=done?'Already installed? Open Moniestem from your home screen.':'Install the Moniestem app';go.hidden=done;t.textContent=''};
+const show=()=>{if(!shut&&!bar.isConnected){paint();document.body.appendChild(bar)}};
+const installed=v=>{done=v;put('getapp-done',v?'1':null);paint()};
+bar.querySelector('#getapp-x').onclick=()=>{shut=true;put('getapp-shut',Date.now());bar.remove()};
+addEventListener('appinstalled',()=>{ev=null;installed(true)});
+if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(a=>{if(a.length)installed(true)}).catch(()=>{});
 bar.querySelector('#getapp-go').onclick=async()=>{if(ev){const p=ev;ev=null;try{p.prompt();await p.userChoice;return}catch(x){}}
 t.textContent=ios?'Tap Share, then “Add to Home Screen”.':'Open the browser menu, then tap “Install app” or “Add to Home screen”.'};
 show();addEventListener('hashchange',show);addEventListener('pageshow',show);
