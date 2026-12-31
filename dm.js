@@ -266,14 +266,10 @@ else (function start() {
   // Size the chat as soon as it opens, so the typing box is never under the browser's toolbar.
   new MutationObserver(() => { fit(); setTimeout(fit, 400); }).observe(box, { attributes: true, attributeFilter: ['open'] });
   box.addEventListener('focusin', () => setTimeout(() => { fit(); document.activeElement?.scrollIntoView({ block: 'nearest' }); }, 350));
-  // Some phone browsers draw the keyboard over the page without reporting it. Then lift the typing box ourselves.
-  let kbFull = 0, kbTimer;
-  box.addEventListener('focusin', e => { if (e.target.id !== 'dmin' || !matchMedia('(pointer:coarse)').matches) return; clearTimeout(kbTimer);
-    kbFull = Math.max(kbFull, window.visualViewport?.height || 0, innerHeight);
-    kbTimer = setTimeout(() => { const h = window.visualViewport?.height || innerHeight;
-      if (document.activeElement === e.target && h > kbFull * .8) { box.style.height = box.style.maxHeight = Math.round(kbFull * .52) + 'px'; box.style.marginTop = '0'; box.style.marginBottom = 'auto'; const l = document.getElementById('dmlist'); l.scrollTop = l.scrollHeight; } }, 700); });
-  box.addEventListener('focusout', e => { if (e.target.id !== 'dmin') return; clearTimeout(kbTimer);
-    kbTimer = setTimeout(() => { if (document.activeElement?.id !== 'dmin') { box.style.height = box.style.maxHeight = ''; fit(); } }, 250); });
+  // The chat follows the visible screen (fit above), so it drops back by itself when the keyboard closes.
+  // Keep the floating assistant buttons just above the typing panel, however tall it is.
+  new ResizeObserver(() => box.style.setProperty('--dmfoot', $('footer').offsetHeight + 'px')).observe($('footer'));
+  css.textContent += '#dm #aifab,#dm #aisay,#dm #aimine{position:absolute}#dm #aifab{bottom:calc(var(--dmfoot,84px) + 8px)}#dm #aisay{bottom:calc(var(--dmfoot,84px) + 18px)}#dm #aimine{bottom:calc(var(--dmfoot,84px) + 66px);background:#0b2545;color:#f3dc9a}';
 
   function show(total, dm) {
     total = Number(total) || 0; dm = Number(dm) || 0;
