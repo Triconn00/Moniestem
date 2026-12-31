@@ -141,8 +141,8 @@ else (function start() {
 .dmm small{display:block;text-align:right;opacity:.65;font-size:11px}.dmm .read{color:#7FD4FF}.dmm .rx{float:left;margin-right:10px;font-size:15px}.dmm q{display:block;border-left:3px solid #D4A537;background:#8882;border-radius:8px;padding:4px 8px;margin-bottom:4px;font-size:13px;quotes:none}.dmm img{display:block;width:220px;max-width:100%;min-height:120px;object-fit:cover;border-radius:14px;margin:2px 0;background:#8883}
 .dmday{align-self:center;text-align:center;font-size:12px;color:#667085;margin:12px 20px 4px}
 .dmdots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#98A2B3;animation:dmd 1s infinite}.dmdots i:nth-child(2){animation-delay:.15s}.dmdots i:nth-child(3){animation-delay:.3s}@keyframes dmd{40%{transform:translateY(-5px)}}
-#dm footer{padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#F1F3F7}#dm footer:focus-within{padding-bottom:6px}#dmnote{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#8A6412;padding:0 4px}
-#dmemo{display:grid;grid-template-columns:repeat(8,1fr);font-size:22px}#dm #dmemo button{min-width:0}#dmform{display:flex;gap:6px;align-items:flex-end}#dm .dmpill{flex:1;min-width:0;display:flex;align-items:flex-end;background:#fff;border-radius:22px;box-shadow:0 1px 2px #0b1f3a1f}#dm .dmpill button{flex:none;width:42px;min-width:0;height:44px;padding:0;border:0;background:none;box-shadow:none;color:#667085;display:grid;place-items:center}#dmin{flex:1;min-width:0;resize:none;height:44px;max-height:120px;border:0;outline:0;padding:11px 2px;font:16px/1.4 system-ui;background:none;color:#172033}#dm #dmsend{flex:none;background:#D4A537;color:#0B1F3A;border:0;border-radius:50%;width:44px;height:44px;padding:0;display:grid;place-items:center}
+#dm footer{padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -6px 20px -14px #0b1f3a66}#dmnote{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#8A6412;padding:0 4px}
+#dmemo{display:grid;grid-template-columns:repeat(8,1fr);font-size:22px}#dm #dmemo button{min-width:0}#dmform{display:flex;gap:6px;align-items:flex-end}#dmin{flex:1;min-width:0;resize:none;height:44px;max-height:120px;border:1px solid #DDE2EC;border-radius:22px;padding:10px 15px;font:16px/1.4 system-ui;background:#F6F8FB;color:#172033}#dm #dmsend{background:#D4A537;color:#0B1F3A;border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
 #dmsheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px #0b1f3a55;padding:12px 12px calc(12px + env(safe-area-inset-bottom));display:grid;gap:4px}#dmsheet div{display:flex;justify-content:space-around;font-size:24px}#dm #dmsheet>button{text-align:left;padding:0 12px;border-radius:12px;background:#F4F6FB}
 #dmview{position:absolute;inset:0;background:#000e;display:grid;place-items:center}#dmview img{max-width:100%;max-height:100%}
 .dmchat{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border:1px solid #D4A537;border-radius:50%;background:#FFF6DC;color:#0B1F3A;cursor:pointer}.cm .hd .dmchat~.fb,.cm .hd .dmchat~.fm{margin-left:0}
@@ -151,7 +151,7 @@ else (function start() {
   const fab = document.createElement('button'); fab.id = 'dmfab'; fab.hidden = true; fab.setAttribute('aria-label', 'Messages'); fab.innerHTML = icon(CHAT) + '<b></b>';
   const box = document.createElement('dialog'); box.id = 'dm';
   box.innerHTML = `<header><div id="dmtop"><button id="dmback" aria-label="Back">${icon('M15 5l-7 7 7 7')}</button><span id="dmface"></span><div id="dmwho"><b id="dmname"></b><small id="dmsub"></small></div><button id="dmfind" aria-label="Search this chat">${icon('M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4-4')}</button><button id="dmblock"></button><button id="dmx" aria-label="Close">✕</button></div><input id="dmq" type="search" aria-label="Search"><div id="dmtabs"><button data-tab="">All</button><button data-tab="1">Unread</button></div></header>
-<div id="dmlist" aria-live="polite"></div><footer><div id="dmnote"></div><div id="dmemo" hidden>${['😊','😂','😍','🤔','👍','👏','🙏','💪','🔥','🎉','💰','📈','✅','❤️','😢','👀'].map(e => `<button type="button" data-emo="${e}">${e}</button>`).join('')}</div><form id="dmform"><div class="dmpill"><button type="button" id="dmmoji" aria-label="Emoji">${icon('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01')}</button><textarea id="dmin" rows="1" maxlength="1000" placeholder="Message" aria-label="Message"></textarea><button type="button" id="dmcam" aria-label="Send a photo">${icon('M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z')}</button><input id="dmfile" type="file" accept="image/*" hidden></div><button id="dmsend" aria-label="Send">${icon(SEND)}</button></form></footer><div id="dmsheet" hidden></div><div id="dmview" hidden></div>`;
+<div id="dmlist" aria-live="polite"></div><footer><div id="dmnote"></div><div id="dmemo" hidden>${['😊','😂','😍','🤔','👍','👏','🙏','💪','🔥','🎉','💰','📈','✅','❤️','😢','👀'].map(e => `<button type="button" data-emo="${e}">${e}</button>`).join('')}</div><form id="dmform"><button type="button" id="dmmoji" aria-label="Emoji">${icon('M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01')}</button><button type="button" id="dmcam" aria-label="Send a photo">${icon('M4 7h3l2-3h6l2 3h3v13H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z')}</button><input id="dmfile" type="file" accept="image/*" hidden><textarea id="dmin" rows="1" maxlength="1000" placeholder="Message" aria-label="Message"></textarea><button id="dmsend" aria-label="Send">${icon(SEND)}</button></form></footer><div id="dmsheet" hidden></div><div id="dmview" hidden></div>`;
   document.body.append(fab, box);
   const $ = s => box.querySelector(s);
   const note = (t, cancel) => { $('#dmnote').innerHTML = t ? `<span>${E(t)}</span>${cancel ? '<button type="button" id="dmcancel" aria-label="Cancel">✕</button>' : ''}` : ''; };
@@ -198,9 +198,8 @@ else (function start() {
   }
   function go(h) { window.W17_peer = h;
     peer = h; data = null; sig = ''; reply = edit = 0; q = ''; finding = false; people = []; note(''); $('#dmq').value = ''; $('#dmsheet').hidden = $('#dmemo').hidden = true;
-    $('#dmin').value = store('dmd_' + h) || ''; $('#dmin').style.height = ''; if (!box.open) box.showModal(); draw(); load(); grow();
+    $('#dmin').value = store('dmd_' + h) || ''; $('#dmin').style.height = ''; if (!box.open) box.showModal(); draw(); load();
   }
-  const grow = () => { const i = $('#dmin'); i.style.height = ''; if (i.value && i.scrollHeight) i.style.height = i.scrollHeight + 'px'; };
   async function send(body) { try { await mkApi('/dm/do', body); sig = ''; await load(); return true; } catch (e) { fail(e); } }
   async function deliver(p) {
     p.err = false; draw(true);
@@ -228,7 +227,7 @@ else (function start() {
       else if (b.id === 'dmcancel') { if (edit) $('#dmin').value = ''; reply = edit = 0; note(''); }
       else if ('tab' in d) { only = !!d.tab; draw(); }
       else if (d.open) go(d.open);
-      else if (d.emo) { const i = $('#dmin'); i.setRangeText(d.emo, i.selectionStart, i.selectionEnd, 'end'); i.dispatchEvent(new Event('input', { bubbles: true })); }
+      else if (d.emo) { $('#dmin').value += d.emo; store('dmd_' + peer, $('#dmin').value); }
       else if (d.act) { const id = +$('#dmsheet').dataset.id, x = data.msgs.find(y => y.id === id); $('#dmsheet').hidden = true; if (!x || d.act === 'close') return;
         if (d.act === 'reply') startReply(x);
         else if (d.act === 'copy') navigator.clipboard?.writeText(x.t);
@@ -243,7 +242,6 @@ else (function start() {
   };
   $('#dmlist').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   $('#dmlist').addEventListener('touchend', e => { const c = e.changedTouches[0], m = e.target.closest('.dmm'); if (m?.dataset.id && Math.abs(c.clientX - sx) > 70 && Math.abs(c.clientY - sy) < 40) { const x = data.msgs.find(y => y.id === +m.dataset.id); if (x && !x.del) startReply(x); } }, { passive: true });
-  $('#dmsend').onpointerdown = $('#dmemo').onpointerdown = e => e.preventDefault(); // keep the keyboard open
   $('#dmform').onsubmit = async e => {
     e.preventDefault(); const i = $('#dmin'), t = i.value.trim(); if (!t || !data) return;
     if (edit) { if (await send({ act: 'edit', id: edit, t })) { edit = 0; i.value = ''; i.style.height = ''; note(''); } return; }
@@ -256,7 +254,7 @@ else (function start() {
       if (h === peer) queue('', url);
     } catch (x) { note('Could not read that photo. Try another.'); }
   };
-  $('#dmin').oninput = e => { const i = e.target; if (!edit) store('dmd_' + peer, i.value); grow(); if (Date.now() - typed > 3000) { typed = Date.now(); mkApi('/dm/do', { act: 'typing', h: peer }).catch(() => {}); } };
+  $('#dmin').oninput = e => { const i = e.target; if (!edit) store('dmd_' + peer, i.value); i.style.height = 'auto'; i.style.height = i.scrollHeight + 2 + 'px'; if (Date.now() - typed > 3000) { typed = Date.now(); mkApi('/dm/do', { act: 'typing', h: peer }).catch(() => {}); } };
   $('#dmin').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#dmform').requestSubmit(); } };
   $('#dmq').oninput = e => { q = e.target.value.trim(); draw(); clearTimeout(wait); people = [];
     if (!peer && q.length > 1) wait = setTimeout(async () => { const s = q; try { const j = await mkApi('/social/feed?' + new URLSearchParams({ q: s, limit: 1 })); if (s === q && !peer) { people = j.people; draw(); } } catch (x) {} }, 350); };
@@ -266,10 +264,14 @@ else (function start() {
   // Size the chat as soon as it opens, so the typing box is never under the browser's toolbar.
   new MutationObserver(() => { fit(); setTimeout(fit, 400); }).observe(box, { attributes: true, attributeFilter: ['open'] });
   box.addEventListener('focusin', () => setTimeout(() => { fit(); document.activeElement?.scrollIntoView({ block: 'nearest' }); }, 350));
-  // The chat follows the visible screen (fit above), so it drops back by itself when the keyboard closes.
-  // Keep the floating assistant buttons just above the typing panel, however tall it is.
-  new ResizeObserver(() => box.style.setProperty('--dmfoot', $('footer').offsetHeight + 'px')).observe($('footer'));
-  css.textContent += '#dm #aifab,#dm #aisay,#dm #aimine{position:absolute}#dm #aifab{bottom:calc(var(--dmfoot,84px) + 8px)}#dm #aisay{bottom:calc(var(--dmfoot,84px) + 18px)}#dm #aimine{bottom:calc(var(--dmfoot,84px) + 66px);background:#0b2545;color:#f3dc9a}';
+  // Some phone browsers draw the keyboard over the page without reporting it. Then lift the typing box ourselves.
+  let kbFull = 0, kbTimer;
+  box.addEventListener('focusin', e => { if (e.target.id !== 'dmin' || !matchMedia('(pointer:coarse)').matches) return; clearTimeout(kbTimer);
+    kbFull = Math.max(kbFull, window.visualViewport?.height || 0, innerHeight);
+    kbTimer = setTimeout(() => { const h = window.visualViewport?.height || innerHeight;
+      if (document.activeElement === e.target && h > kbFull * .8) { box.style.height = box.style.maxHeight = Math.round(kbFull * .52) + 'px'; box.style.marginTop = '0'; box.style.marginBottom = 'auto'; const l = document.getElementById('dmlist'); l.scrollTop = l.scrollHeight; } }, 700); });
+  box.addEventListener('focusout', e => { if (e.target.id !== 'dmin') return; clearTimeout(kbTimer);
+    kbTimer = setTimeout(() => { if (document.activeElement?.id !== 'dmin') { box.style.height = box.style.maxHeight = ''; fit(); } }, 250); });
 
   function show(total, dm) {
     total = Number(total) || 0; dm = Number(dm) || 0;
@@ -319,7 +321,7 @@ if (typeof window !== 'undefined') (() => {
   const BASE = ['Okay, thank you.', 'Let me get back to you shortly.', 'Please can you explain more?'];
   let box, off = null;
   const css = document.createElement('style');
-  css.textContent = '#dmsg{display:flex;flex-direction:column;gap:4px;padding:0 0 6px}#dmsg .r{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}#dm #dmsg button{flex:0 0 auto;width:auto;max-width:80%;min-height:34px;border:1px solid #DDE2EC;border-radius:999px;background:#fff;box-shadow:none;color:#172033;padding:6px 12px;font:14px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#dm #dmsg button[data-x]{color:#667085}#dmsg small{color:#B42318;font-size:12px}';
+  css.textContent = '#dmsg{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#0f1b30;color:#f1f5f9;border-top:1px solid #ffffff1f;border-radius:16px 16px 0 0}#dmsg .h{display:flex;justify-content:space-between;align-items:center;font:700 12px system-ui,sans-serif;color:#f3dc9a}#dmsg .r{display:flex;gap:8px;overflow-x:auto}#dmsg button{flex:0 0 auto;max-width:80%;border:1px solid #ffffff2e;border-radius:999px;background:#ffffff12;color:#fff;padding:9px 13px;font:13px system-ui,sans-serif;text-align:left;cursor:pointer}#dmsg .h button{border:0;background:none;color:#a9b9d4;padding:2px 4px}#dmsg small{color:#fca5a5;font-size:12px}';
   document.head.append(css);
   const hide = () => { if (box) { box.remove(); box = null; } };
   function update(inp) {
@@ -336,10 +338,9 @@ if (typeof window !== 'undefined') (() => {
     if (!list2.length && !tip) return hide();
     if (!box) { box = document.createElement('div'); box.id = 'dmsg'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Suggested replies'); box.onpointerdown = e => e.preventDefault(); }
     if (box.nextElementSibling !== form) form.before(box);
-    box.innerHTML = (tip ? '<small></small>' : '') + '<div class="r"></div>';
+    box.innerHTML = '<div class="h"><span>Suggested replies</span><button type="button" data-x>Write my own ✕</button></div>' + (tip ? '<small></small>' : '') + '<div class="r"></div>';
     if (tip) box.querySelector('small').textContent = tip;
     for (const s of list2) { const b = document.createElement('button'); b.type = 'button'; b.textContent = s; box.querySelector('.r').append(b); }
-    const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.dataset.x = ''; x.setAttribute('aria-label', 'Hide suggestions'); box.querySelector('.r').append(x);
     box.onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.hasAttribute('data-x')) { off = last; hide(); }

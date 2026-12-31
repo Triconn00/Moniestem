@@ -382,9 +382,8 @@ ${d},${d} .sh{background:#12213a!important}${d} :is(input,textarea,select){backg
   /* WhatsApp-style composer and chat look */
   const form = $('#dmform'), box = $('#dmin'), sendBtn = $('#dmsend'), pill = document.createElement('div'); pill.className = 'dmx-pill';
   pill.append($('#dmmoji'), box, form.querySelector('[title="Attach file"]'), $('#dmcam'));
-  const old = form.querySelector('.dmpill'); if (old) { pill.append($('#dmfile')); old.remove(); } // one wrapper only
   form.prepend(pill); form.append(mic);
-  const swap = () => { const typed = !!box.value.trim(); sendBtn.hidden = !typed; mic.hidden = typed; pill.querySelectorAll('#dmcam, [title="Send view-once photo"]').forEach(b => b.hidden = typed); };
+  const swap = () => { const typed = !!box.value.trim(); sendBtn.hidden = !typed; mic.hidden = typed; };
   box.addEventListener('input', swap); setInterval(swap, 400); swap();
   const doodle = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' fill='none' stroke='%23786c5a' stroke-opacity='.13' stroke-width='1.5'%3E%3Cpath d='M10 12h18v12H18l-5 5v-5h-3zM62 10a9 9 0 1 0 .1 0M20 62l6-12 6 12zM58 56q8-10 16 0t-16 16zM45 36h10M50 31v10'/%3E%3C/svg%3E")`;
   document.head.insertAdjacentHTML('beforeend', `<style>

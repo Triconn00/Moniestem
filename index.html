@@ -1427,13 +1427,12 @@ const f=Math.pow(1-z,2.4)*(.25+.75*sst(-.4,.4,d));R+=50*f*1.35;G+=110*f*1.35;B+=
 u32[o]=(255<<24)|((B>255?255:B)<<16)|((G>255?255:G)<<8)|(R>255?255:R)}}}
 const LK=[].concat(LNG.map(p=>[p,1]),LW2.map(p=>[p,0])).map((q,n)=>{const a=CT[q[0][0]],b=CT[q[0][1]],V=c=>{const la=c[1]*D2R,lo=c[0]*D2R;return[Math.cos(la)*Math.cos(lo),Math.cos(la)*Math.sin(lo),Math.sin(la)]},A=V(a),B=V(b),th=Math.acos(Math.min(1,A[0]*B[0]+A[1]*B[1]+A[2]*B[2])),pts=[];for(let i=0;i<=28;i++){const t=i/28,s1=Math.sin((1-t)*th)/Math.sin(th),s2=Math.sin(t*th)/Math.sin(th),p=[s1*A[0]+s2*B[0],s1*A[1]+s2*B[1],s1*A[2]+s2*B[2]],h=(.04+Math.min(.3,.5*th/Math.PI))*Math.sin(Math.PI*t);pts.push([Math.asin(p[2])*R2D,Math.atan2(p[1],p[0])*R2D,1+h])}return{ng:q[1],pts,ph:(n*.137)%1,sp:.2+(n%5)*.045,a:q[0][0],b:q[0][1]}});
 const ACTS_HTML="<div class='nc'>"+[['share','Share app','<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>'],['ref','Refer and earn','<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/>'],['inst','Install app','<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>'],['out','Log out','<path d="M10 4H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M15 8l4 4-4 4M19 12H9"/>']].map(a=>"<button data-a='"+a[0]+"' aria-label='"+a[1]+"' title='"+a[1]+"'><svg viewBox='0 0 24 24' aria-hidden='true'>"+a[2]+"</svg></button>").join('')+"</div>";
-window.W17_IP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.W17_IP=e;const b=document.getElementById('tri');if(b)b.hidden=false});
-window.W17_install=async()=>{const p=window.W17_IP;if(!p)return false;window.W17_IP=null;try{p.prompt();await p.userChoice;return true}catch(x){return false}};
+let DEFI=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();DEFI=e});
 async function shareApp(){const u=ACC.cur(),url=u&&u.code?refLink(u.code):shareBase(),text='17 practical money models with Nigerian examples and a 30-day plan for each.'+(u&&u.code?' Use my invite code '+u.code+'.':'');try{if(navigator.share){await navigator.share(url?{title:'17 Ways to Create Wealth',text,url}:{title:'17 Ways to Create Wealth',text})}else{await navigator.clipboard.writeText(url?text+'\n'+url:text);toast(url?'Link copied':'Message copied')}}catch(e){}}
 function acts(a){
  if(a==='share')return shareApp();
  if(a==='ref'){location.hash='refer';return}
- if(a==='inst'){if(window.W17_IP){W17_install()}else{toast('Showing how to add it to your home screen');location.hash='guide'}return}
+ if(a==='inst'){if(DEFI){DEFI.prompt();DEFI=null}else{toast('Showing how to add it to your home screen');location.hash='guide'}return}
  if(a==='out')return outSheet();
 }
 function outSheet(){const o=document.createElement('div');o.className='ov';o.innerHTML="<div class='sheet'><h3>Log out?</h3><p class='mut'>You will need to log in again before the app opens. Your account, progress and notes stay saved on this device.</p><button class='btn dg' id='lo1'>Log out</button><button class='btn' id='lo2'>Stay logged in</button></div>";document.body.appendChild(o);
@@ -2680,6 +2679,7 @@ function res(){const p=proj(),a=act(),me=mEl(),exp=me?p.r[me-1]+T.cap:0,box=docu
 box.innerHTML=`${chart(p)}<div class='facts'><div><b>${p.be?'Month '+p.be:'Beyond 12 months'}</b>Break-even</div><div><b>${N(p.r[11])}</b>Net cash at month 12</div><div><b>${N(a.n)}</b>Actual net (your log)</div><div><b>${me?N(exp):'—'}</b>Planned profit so far</div></div><p class='mut' style='font-size:12.5px'>Green = planned cash after capital. Gold = break-even. Blue = where your real numbers stand. Estimates, not promises.</p>`;
 document.getElementById('trb').innerHTML=badges().map(b=>`<span class='chip ${b[2]?'on':''}' style='opacity:${b[2]?1:.45}'>${b[0]} ${b[1]}</span>`).join('');
 document.getElementById('trl').innerHTML=T.log.slice().reverse().slice(0,25).map(e=>`<div class='risk' style='display:flex;justify-content:space-between;gap:8px'><span>${e.t==='i'?'⬆️':'⬇️'} ${E(e.n||'Entry')}<small class='mut' style='display:block'>${e.d}</small></span><span><b style='color:${e.t==='i'?'var(--c0)':'var(--bad)'}'>${N(e.a)}</b> <button class='back' data-x='${e.k}' aria-label='Delete'>🗑️</button></span></div>`).join('')||"<p class='mut'>No entries yet. Log your first sale or expense.</p>"}
+let IP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;const b=document.getElementById('tri');if(b)b.hidden=false});
 try{
 [['theme-color','#0B2545'],['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes']].forEach(a=>{const t=document.createElement('meta');t.name=a[0];t.content=a[1];document.head.appendChild(t)})}catch(e){}
 addEventListener('offline',()=>{try{toast('You are offline. Saved data still works.')}catch(e){}});
@@ -2699,7 +2699,7 @@ g('trm').onchange=e=>{const d=D[e.target.value];if(!d)return;T.m=e.target.value;
 g('lb').onclick=()=>{const a=+g('la').value;if(!(a>0)){try{toast('Enter an amount')}catch(e){}return}T.log.push({k:Date.now(),t:g('lt').value,a,n:g('ln').value.trim(),d:td});sv();g('la').value='';g('ln').value='';res();try{toast('Saved')}catch(e){}};
 g('trl').onclick=e=>{const b=e.target.closest('[data-x]');if(b){T.log=T.log.filter(x=>x.k!=b.dataset.x);sv();res()}};
 g('trx').onclick=()=>{const c='date,type,amount,note\n'+T.log.map(e=>[e.d,e.t==='i'?'income':'expense',e.a,'"'+e.n.replace(/"/g,'""')+'"'].join(',')).join('\n'),u=URL.createObjectURL(new Blob([c],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='my-business-log.csv';a.click()};
-g('tri').hidden=!window.W17_IP;g('tri').onclick=()=>{g('tri').hidden=true;W17_install()};
+g('tri').hidden=!IP;g('tri').onclick=async()=>{if(IP){IP.prompt();IP=null;g('tri').hidden=true}};
 res()}
 /* ===== Community: real counters + rating (one record per person) ===== */
 let DB=null,UID=null,AG={n:0,steps:0,logged:0,rc:0,rs:0,by:{}},pt=0,last='';
@@ -4254,7 +4254,7 @@ body:has(.mm) .nv{display:none!important}body:has(.mm){background:#F7F9FC}
 <script>/* Homepage: Marketplace sits beside the model button. */
 (()=>{const A=document.getElementById('app');const place=()=>{const m=A.querySelector('.dg .dgc');if(!m||m.parentElement.classList.contains('hmrow'))return;const r=document.createElement('div');r.className='hmrow';m.before(r);const b=document.createElement('button');b.id='shgo';b.type='button';b.className='btn gl';b.dataset.h='shop';b.textContent='Marketplace';r.append(m,b)};new MutationObserver(place).observe(A,{childList:true,subtree:true});place()})()</script><style id="mmhome-css">#app .mm .mmcats>.mmhome{position:sticky;left:0;z-index:3;background:#F7F9FC;box-shadow:6px 0 8px -6px #0005}#app .mm .mmcats>.mmhome i{display:block;width:58px;height:58px;margin:0 auto 5px;border:0;border-radius:50%;padding:0;background:none}#app .mm .mmcats>.mmhome i svg{display:block;width:100%;height:100%;fill:initial;stroke:none}@media(prefers-color-scheme:dark){#app .mm .mmcats>.mmhome{background:var(--bg,#0d1420)}}</style>
 <script src="community.js?v=19" defer></script>
-<script src="dm.js?v=20" defer></script><script src="plus.js?v=34" defer></script><script src="invoice.js?v=7" defer></script><script src="autopilot.js?v=4" defer></script>
+<script src="dm.js?v=17" defer></script><script src="plus.js?v=33" defer></script><script src="invoice.js?v=7" defer></script><script src="autopilot.js?v=3" defer></script>
 <style>
 #mksub{overflow-x:auto}#mksub button{flex:1 0 auto;min-width:31%;white-space:nowrap}
 .xs{scrollbar-width:none}.xs::-webkit-scrollbar{display:none}
@@ -4617,23 +4617,15 @@ catch(x){m.textContent='Could not reach the server.';$q('#cpgo').disabled=false}
 document.addEventListener('click',async e=>{if(!(e.target.closest&&e.target.closest('#lall'))||!confirm('Log out of all devices, including this one?'))return;
 try{const r=await fetch((window.W17_AUTH||{}).api.replace(/\/$/,'')+'/auth/logout-all',{method:'POST',headers:{Authorization:'Bearer '+LS('w17tok','')}}),j=await r.json();if(!j.ok)return alert(j.msg||'Something went wrong.');LW('w17tok','');LW('w17bio','');LW('w17u','');location.hash='';location.reload()}catch(x){alert('Could not reach the server.')}});</script>
 <script>(()=>{if(navigator.standalone||matchMedia('(display-mode: standalone)').matches)return;
-const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let ev=null;const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
 const bar=document.createElement('div');bar.id='getapp';bar.setAttribute('role','region');bar.setAttribute('aria-label','Install app');
-bar.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:1000;background:#0B2545;color:#fff;border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #0006;font:600 14px/1.35 system-ui';
+bar.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:2147483000;background:#0B2545;color:#fff;border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px #0006;font:600 14px/1.35 system-ui';
 bar.innerHTML="<span style='flex:1'>Install the Moniestem app<small id='getapp-t' style='display:block;font-weight:400;opacity:.85'></small></span><button id='getapp-go' style='background:#F4B942;color:#0B2545;border:0;border-radius:99px;padding:10px 16px;font:800 14px system-ui'>Install</button><button id='getapp-x' aria-label='Close' style='background:none;border:0;color:#fff;font-size:22px;padding:4px 6px'>×</button>";
-addEventListener('beforeinstallprompt',()=>{if(done){installed(false);show()}});
-document.head.insertAdjacentHTML('beforeend','<style>body:has(.ov) #getapp,body:has(dialog[open]) #getapp{display:none!important}</style>');
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
 const t=bar.querySelector('#getapp-t');
-const go=bar.querySelector('#getapp-go');
-const get=k=>{try{return localStorage.getItem(k)}catch(x){return null}},put=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(x){}};
-let done=get('getapp-done')==='1',shut=Date.now()-(+get('getapp-shut')||0)<6048e5;
-const paint=()=>{t.textContent=''};
-const show=()=>{if(!shut&&!done&&!bar.isConnected){paint();document.body.appendChild(bar)}};
-const installed=v=>{done=v;put('getapp-done',v?'1':null);if(v)bar.remove()};
-bar.querySelector('#getapp-x').onclick=()=>{shut=true;put('getapp-shut',Date.now());bar.remove()};
-addEventListener('appinstalled',()=>{window.W17_IP=null;installed(true)});
-if(navigator.getInstalledRelatedApps)navigator.getInstalledRelatedApps().then(a=>{if(a.length)installed(true)}).catch(()=>{});
-bar.querySelector('#getapp-go').onclick=async()=>{if(await W17_install())return;
+const show=()=>{if(!bar.isConnected){t.textContent='';document.body.appendChild(bar)}};
+bar.querySelector('#getapp-x').onclick=()=>bar.remove();
+bar.querySelector('#getapp-go').onclick=async()=>{if(ev){const p=ev;ev=null;try{p.prompt();await p.userChoice;return}catch(x){}}
 t.textContent=ios?'Tap Share, then “Add to Home Screen”.':'Open the browser menu, then tap “Install app” or “Add to Home screen”.'};
 show();addEventListener('hashchange',show);addEventListener('pageshow',show);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)show()})})();</script>

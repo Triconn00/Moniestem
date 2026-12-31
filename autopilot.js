@@ -184,13 +184,11 @@ else (() => {
       (list.closest('dialog') || document.body).append(say, fab);
       mine = document.createElement('button'); mine.type = 'button'; mine.id = 'aimine'; mine.textContent = 'My media'; mine.onclick = manage; fab.parentElement.append(mine);
     }
+    if (!asked[peer] && !on) {
+      asked[peer] = 1; const at = peer;
+      api('/ai/state').then(async st => { if (st.ready && peer === at && !on && !sessionStorage.getItem('aino') ) { if (await window.uiConfirm('Need a typing assistant?')) start(); else sessionStorage.setItem('aino', 1); } }).catch(() => {});
+    }
     tick();
   }, 1500);
-  // Offer the assistant when the person starts typing in a chat (once per chat; "No" silences it for this visit).
-  document.addEventListener('input', e => {
-    if (e.target.id !== 'dmin' || !e.isTrusted || !e.target.value.trim() || !fab || on || !peer || asked[peer] || sessionStorage.getItem('aino')) return;
-    asked[peer] = 1; const at = peer;
-    api('/ai/state').then(async st => { if (!st.ready || peer !== at || on) return; if (await window.uiConfirm('Need a typing assistant?')) start(); else sessionStorage.setItem('aino', 1); }).catch(() => { delete asked[at]; });
-  });
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
 })();
