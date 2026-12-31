@@ -198,8 +198,9 @@ else (function start() {
   }
   function go(h) { window.W17_peer = h;
     peer = h; data = null; sig = ''; reply = edit = 0; q = ''; finding = false; people = []; note(''); $('#dmq').value = ''; $('#dmsheet').hidden = $('#dmemo').hidden = true;
-    $('#dmin').value = store('dmd_' + h) || ''; $('#dmin').style.height = ''; if (!box.open) box.showModal(); draw(); load();
+    $('#dmin').value = store('dmd_' + h) || ''; $('#dmin').style.height = ''; if (!box.open) box.showModal(); draw(); load(); grow();
   }
+  const grow = () => { const i = $('#dmin'); i.style.height = ''; if (i.value && i.scrollHeight) i.style.height = i.scrollHeight + 'px'; };
   async function send(body) { try { await mkApi('/dm/do', body); sig = ''; await load(); return true; } catch (e) { fail(e); } }
   async function deliver(p) {
     p.err = false; draw(true);
@@ -227,7 +228,7 @@ else (function start() {
       else if (b.id === 'dmcancel') { if (edit) $('#dmin').value = ''; reply = edit = 0; note(''); }
       else if ('tab' in d) { only = !!d.tab; draw(); }
       else if (d.open) go(d.open);
-      else if (d.emo) { $('#dmin').value += d.emo; store('dmd_' + peer, $('#dmin').value); }
+      else if (d.emo) { const i = $('#dmin'); i.setRangeText(d.emo, i.selectionStart, i.selectionEnd, 'end'); i.dispatchEvent(new Event('input', { bubbles: true })); }
       else if (d.act) { const id = +$('#dmsheet').dataset.id, x = data.msgs.find(y => y.id === id); $('#dmsheet').hidden = true; if (!x || d.act === 'close') return;
         if (d.act === 'reply') startReply(x);
         else if (d.act === 'copy') navigator.clipboard?.writeText(x.t);
@@ -242,7 +243,7 @@ else (function start() {
   };
   $('#dmlist').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   $('#dmlist').addEventListener('touchend', e => { const c = e.changedTouches[0], m = e.target.closest('.dmm'); if (m?.dataset.id && Math.abs(c.clientX - sx) > 70 && Math.abs(c.clientY - sy) < 40) { const x = data.msgs.find(y => y.id === +m.dataset.id); if (x && !x.del) startReply(x); } }, { passive: true });
-  $('#dmsend').onpointerdown = e => e.preventDefault();
+  $('#dmsend').onpointerdown = $('#dmemo').onpointerdown = e => e.preventDefault(); // keep the keyboard open
   $('#dmform').onsubmit = async e => {
     e.preventDefault(); const i = $('#dmin'), t = i.value.trim(); if (!t || !data) return;
     if (edit) { if (await send({ act: 'edit', id: edit, t })) { edit = 0; i.value = ''; i.style.height = ''; note(''); } return; }
@@ -255,7 +256,7 @@ else (function start() {
       if (h === peer) queue('', url);
     } catch (x) { note('Could not read that photo. Try another.'); }
   };
-  $('#dmin').oninput = e => { const i = e.target; if (!edit) store('dmd_' + peer, i.value); i.style.height = 'auto'; i.style.height = i.scrollHeight + 2 + 'px'; if (Date.now() - typed > 3000) { typed = Date.now(); mkApi('/dm/do', { act: 'typing', h: peer }).catch(() => {}); } };
+  $('#dmin').oninput = e => { const i = e.target; if (!edit) store('dmd_' + peer, i.value); grow(); if (Date.now() - typed > 3000) { typed = Date.now(); mkApi('/dm/do', { act: 'typing', h: peer }).catch(() => {}); } };
   $('#dmin').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && matchMedia('(pointer:fine)').matches) { e.preventDefault(); $('#dmform').requestSubmit(); } };
   $('#dmq').oninput = e => { q = e.target.value.trim(); draw(); clearTimeout(wait); people = [];
     if (!peer && q.length > 1) wait = setTimeout(async () => { const s = q; try { const j = await mkApi('/social/feed?' + new URLSearchParams({ q: s, limit: 1 })); if (s === q && !peer) { people = j.people; draw(); } } catch (x) {} }, 350); };
