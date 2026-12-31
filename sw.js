@@ -1,5 +1,5 @@
 importScripts('push-sw.js');
-const VERSION = 'me-v48';
+const VERSION = 'me-v49';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-v2-192.png', 'icon-v2-512.png', 'apple-touch-icon-v2.png'];
 
 self.addEventListener('install', e => {
