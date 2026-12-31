@@ -264,6 +264,14 @@ else (function start() {
   // Size the chat as soon as it opens, so the typing box is never under the browser's toolbar.
   new MutationObserver(() => { fit(); setTimeout(fit, 400); }).observe(box, { attributes: true, attributeFilter: ['open'] });
   box.addEventListener('focusin', () => setTimeout(() => { fit(); document.activeElement?.scrollIntoView({ block: 'nearest' }); }, 350));
+  // Some phone browsers draw the keyboard over the page without reporting it. Then lift the typing box ourselves.
+  let kbFull = 0, kbTimer;
+  box.addEventListener('focusin', e => { if (e.target.id !== 'dmin' || !matchMedia('(pointer:coarse)').matches) return; clearTimeout(kbTimer);
+    kbFull = Math.max(kbFull, window.visualViewport?.height || 0, innerHeight);
+    kbTimer = setTimeout(() => { const h = window.visualViewport?.height || innerHeight;
+      if (document.activeElement === e.target && h > kbFull * .8) { box.style.height = box.style.maxHeight = Math.round(kbFull * .52) + 'px'; box.style.marginTop = '0'; box.style.marginBottom = 'auto'; const l = document.getElementById('dmlist'); l.scrollTop = l.scrollHeight; } }, 700); });
+  box.addEventListener('focusout', e => { if (e.target.id !== 'dmin') return; clearTimeout(kbTimer);
+    kbTimer = setTimeout(() => { if (document.activeElement?.id !== 'dmin') { box.style.height = box.style.maxHeight = ''; fit(); } }, 250); });
 
   function show(total, dm) {
     total = Number(total) || 0; dm = Number(dm) || 0;
